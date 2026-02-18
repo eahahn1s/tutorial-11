@@ -115,12 +115,26 @@ function setupPuzzle() {
 }
 
 function setBackground(e) {
-   cellBackground = "rgb(101, 101, 101)";
+   var cursorType;
+
+   //set the background based pn the keyboard key
+   if (e.shiftKey) {
+      cellBackground = "rgb(233, 207, 29)";
+      cursorType = "url(jpf_eraser.png), cell";
+   } else if (e.altKey) {
+      cellBackground = "rgb(255, 255, 255)";
+      cursorType = "url(jpf_cross.png), cell";
+   } else {
+       cellBackground = "rgb(101, 101, 101)";
+       cursorType = "url(jpf_pencil.png), cell";
+   }
+  
    e.target.style.backgroundColor = cellBackground;
 
    // Create an event listener for every puzzle cell
    for (var i = 0; i < puzzleCells.length; i++) {
       puzzleCells[i].addEventListener("mouseenter", extendedBackground);
+      puzzleCells[i].style.cursor = cursorType;
    }
 }
 
@@ -132,6 +146,7 @@ function endBackground() {
    //remove the event listener for every puzzle cell
    for (var i = 0; i < puzzleCells.length; i++) {
       puzzleCells[i].removeEventListener("mouseenter, extendBackground");
+      puzzleCells[i].style.cursor = "url(jpf_pencil.png), pointer";
    }
 
    //prevent the default action of selecting table text
