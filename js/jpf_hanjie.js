@@ -78,7 +78,19 @@ function init() {
    document.addEventListener("mouseup", endBackground);
 }
 
+//add an event listener to the show solution button
+document.getElementById("solve").addEventListener("click",
+function() {
+   //remove the inline backgroundColor style from each cell
+   for (var i = 0; i < puzzleCells.length; i++) {
+      puzzleCells[i].style.backgroundColor = "";
+   }
+}
+
+);
+
 function swapPuzzle(e) {
+   if (confirm("You will lose all of your work on the puzzle! Continue?")) {
    var puzzleID = e.target.id;
 
    var puzzleTitle = e.target.value;
@@ -99,6 +111,7 @@ function swapPuzzle(e) {
    }
 
    setupPuzzle();
+   }
 }
 
 function setupPuzzle() {
@@ -111,13 +124,75 @@ function setupPuzzle() {
 
       //set the cell background color in response to the mousedown event
       puzzleCells[i].onmousedown = setBackground;
+
+      //use a pencil image as the cursor
+       puzzleCells[i].style.cursor = "url(jpf_pencil.png), pointer";
    }
+
+   //check the puzzle sloution
+   document.getElementById("hanjieGrid").addEventListener("mouseup",
+      function() {
+         var solved = true;
+         for (var i = 0; i < puzzleCells.length; i++) {
+            if ((puzzleCells[i].className === "filled" &&
+               puzzleCells[i].style.backgroundColor !== "rgb(101, 101, 101)")
+               ||
+               (puzzleCells[i].className === "empty" && 
+                  puzzleCells[i].style.backgroundColor === "rgb(101, 101, 101)")) {
+                     solved = false;
+                     break;
+                  }
+               
+            
+         }
+
+         if (solved) alert("You Solved the Puzzle");
+      }
+   );
+
+   //create object collections of the filled and empty cells
+   var filled = document.querySelectorAll("table#hanjieGrid td.filled");
+   var empty = document.querySelectorAll("table#hanjieGrid td.empty");
+
+   //create an event listener to highlight incorrect cells
+   document.getElementById("peek").addEventListener("click",
+      function() {
+         //display incorrect white cells in pink
+         for (var i = 0; i < filled.length; i++) {
+            if (filled[i].style.backgroundColor === "rgb(255, 211, 211)") {
+               filled[i].style.backgroundColor = "rgb(255, 211, 211)";
+            }
+         }
+
+         //display incorrect gray cells in red
+         for (var i = 0; i < empty.length; i++) {
+            if (empty[i].style.backgroundColor === "rgb(101, 101, 101)") {
+               empty[i].style.backgroundColor = "rgb(255, 101, 101)";
+            }
+         }
+         //remove the hints after 0.5 seconds
+      setTimeout(
+         function() {
+            //change pink cells to white and red cells to gray
+            for (var i = 0; i < puzzleCells.length; i++) {
+               if (puzzleCells[i].style.backgroundColor === "rgb(255, 211, 211)") {
+                  puzzleCells[i].style.backgroundColor = "rgb(255, 255, 255)";
+               }
+               if (puzzleCells[i].style.backgroundColor === "rgb(255, 101, 101") {
+                  puzzleCells[i].style.backgroundColor = "rgb(101, 101, 101)";
+               }
+            }
+
+         }, 500);
+      }
+      
+   );
 }
 
 function setBackground(e) {
    var cursorType;
 
-   //set the background based pn the keyboard key
+   //set the background based on the keyboard key
    if (e.shiftKey) {
       cellBackground = "rgb(233, 207, 29)";
       cursorType = "url(jpf_eraser.png), cell";
@@ -146,7 +221,7 @@ function endBackground() {
    //remove the event listener for every puzzle cell
    for (var i = 0; i < puzzleCells.length; i++) {
       puzzleCells[i].removeEventListener("mouseenter, extendBackground");
-      puzzleCells[i].style.cursor = "url(jpf_pencil.png), pointer";
+     
    }
 
    //prevent the default action of selecting table text
